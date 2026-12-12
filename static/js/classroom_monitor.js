@@ -30,6 +30,8 @@
   const manualStartBtn = document.getElementById("manualStartBtn");
   const manualFinishBtn = document.getElementById("manualFinishBtn");
   const fullscreenBtn = document.getElementById("fullscreenBtn");
+  const fsPlayBtn = document.getElementById("fsPlayBtn");
+  const fsExitBtn = document.getElementById("fsExitBtn");
 
   const qePanel = document.getElementById("quickEnrollPanel");
   const qeTrackLabel = document.getElementById("qeTrackLabel");
@@ -676,14 +678,22 @@
     statusBar.textContent = `Video yuklandi: ${f.name}. "▶ O'ynatish" tugmasini bosing.`;
   });
 
-  playPauseBtn.addEventListener("click", () => {
+  function setPlayBtnLabel(label) {
+    playPauseBtn.textContent = label;
+    if (fsPlayBtn) fsPlayBtn.textContent = label;
+  }
+
+  function toggleVideoPlayback() {
     if (!video.src) return;
     if (video.paused || video.ended) {
       video.play().catch(() => {});
     } else {
       video.pause();
     }
-  });
+  }
+
+  playPauseBtn.addEventListener("click", toggleVideoPlayback);
+  if (fsPlayBtn) fsPlayBtn.addEventListener("click", toggleVideoPlayback);
 
   manualStartBtn.addEventListener("click", () => {
     teacherEverEntered = true;
@@ -710,6 +720,8 @@
     }
   }
   fullscreenBtn.addEventListener("click", toggleFullscreen);
+  if (fsExitBtn) fsExitBtn.addEventListener("click", toggleFullscreen);
+  overlay.addEventListener("dblclick", toggleFullscreen);
   document.addEventListener("fullscreenchange", async () => {
     if (document.fullscreenElement === video && stageWrap.requestFullscreen) {
       try {
@@ -767,11 +779,11 @@
     if (mode === "video") drawOverlay();
   });
   video.addEventListener("play", () => {
-    playPauseBtn.textContent = "⏸ Pauza";
+    setPlayBtnLabel("⏸ Pauza");
     if (mode === "video") runVideoLoop();
   });
   video.addEventListener("pause", () => {
-    playPauseBtn.textContent = "▶ O'ynatish";
+    setPlayBtnLabel("▶ O'ynatish");
   });
   video.addEventListener("seeked", () => {
     ignoreLateUntilMs = Date.now() + 3500;
@@ -779,7 +791,7 @@
     if (mode === "video" && video.paused) processOneFrame().catch(() => {});
   });
   video.addEventListener("ended", () => {
-    playPauseBtn.textContent = "▶ O'ynatish";
+    setPlayBtnLabel("▶ O'ynatish");
     if (mode === "video" && lessonStatus === "active") {
       lessonStatus = "finished";
       addHudLog(formatSec(currentVideoSec()), "Video tugadi — dars yakunlandi", "ok");

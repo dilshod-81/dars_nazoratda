@@ -45,6 +45,10 @@
 <div class="mon-layout">
   <div>
     <div class="stage-wrap" id="stageWrap">
+      <div class="fs-controls">
+        <button type="button" id="fsPlayBtn" class="primary btn-sm">▶ O'ynatish</button>
+        <button type="button" id="fsExitBtn" class="danger btn-sm">✕ Chiqish</button>
+      </div>
       <div class="stage-inner" id="stageInner">
         <video id="stageVideo" class="stage-video" controls playsinline muted></video>
         <canvas id="stageOverlay" class="stage-overlay"></canvas>
@@ -107,5 +111,5 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.12/dist/face-api.js"></script>
 <script src="{% static 'js/face_engine.js' %}?v=3"></script>
-<script src="{% static 'js/classroom_monitor.js' %}?v=7"></script>
+<script src="{% static 'js/classroom_monitor.js' %}?v=8"></script>
 {% endblock %}
