@@ -1,0 +1,111 @@
+{% extends "monitor/base.html" %}
+{% load static %}
+{% block title %}{{ session.title }} — Kuzatuv{% endblock %}
+
+{% block content %}
+<div class="row">
+  <h1>{{ session.title }}</h1>
+  <span id="sessionBadge" class="badge {% if session.status == 'active' %}ok{% elif session.status == 'finished' %}muted{% else %}warn{% endif %}">
+    {{ session.get_status_display }}
+  </span>
+  <span class="spacer"></span>
+  <a href="{% url 'session_detail' session.pk %}" class="btn">Batafsil hisobot</a>
+</div>
+
+<div class="panel">
+  <div class="mon-toolbar">
+    <button type="button" id="modeVideoBtn" class="{% if session.source_type == 'video' %}primary{% endif %}">Video fayl (MP4)</button>
+    <button type="button" id="modeLiveBtn" class="{% if session.source_type == 'live' %}primary{% endif %}">Jonli kamera</button>
+
+    <span id="videoControls" class="row {% if session.source_type == 'live' %}hidden{% endif %}">
+      <input type="file" id="videoFileInput" accept="video/*">
+      <button type="button" id="playPauseBtn" class="primary" disabled>▶ O'ynatish</button>
+      <label for="speedSelect">Tezlik:</label>
+      <select id="speedSelect">
+        <option value="1" selected>1x</option>
+        <option value="1.5">1.5x</option>
+        <option value="2">2x</option>
+      </select>
+    </span>
+
+    <span id="liveControls" class="row {% if session.source_type == 'video' %}hidden{% endif %}">
+      <select id="cameraSelect" aria-label="Kamera tanlash"></select>
+      <label><input type="checkbox" id="mirrorCheck"> Oynali</label>
+      <button type="button" id="startCamBtn" class="ok-btn">Kamerani yoqish</button>
+      <button type="button" id="stopCamBtn" class="danger" disabled>To'xtatish</button>
+    </span>
+
+    <button type="button" id="manualStartBtn" class="ok-btn">Darsni boshlash</button>
+    <button type="button" id="manualFinishBtn" class="danger">Darsni yakunlash</button>
+    <button type="button" id="fullscreenBtn">⛶ To'liq ekran</button>
+  </div>
+  <div id="statusBar" class="muted">Modellar tayyorlanmoqda... Video tanlang (masalan Final.mp4) yoki jonli kamerani yoqing.</div>
+</div>
+
+<div class="mon-layout">
+  <div>
+    <div class="stage-wrap" id="stageWrap">
+      <div class="stage-inner" id="stageInner">
+        <video id="stageVideo" class="stage-video" controls playsinline muted></video>
+        <canvas id="stageOverlay" class="stage-overlay"></canvas>
+      </div>
+    </div>
+    <p class="muted">
+      Maslahat: Agar kadrda <code>ID:0xx</code> chiqsa, pauza qilib o'sha yuz ustiga bosing va ism/rolini saqlang — darhol ism bilan (<code>O'qituvchi</code>, <code>Ozodbek</code>...) taniladi.
+    </p>
+
+    <div id="quickEnrollPanel" class="panel hidden">
+      <h3>Kadrdagi yuzni bazaga saqlash (<span id="qeTrackLabel"></span>)</h3>
+      <div class="row">
+        <input type="text" id="qeFullName" placeholder="F.I.SH. (masalan: Ozodbek)">
+        <input type="text" id="qeCode" placeholder="Qisqa belgi (ixtiyoriy)">
+        <select id="qeRole">
+          <option value="student">Talaba</option>
+          <option value="teacher">O'qituvchi</option>
+        </select>
+        <select id="qeGroup">
+          <option value="">Guruhsiz</option>
+          {% for g in groups %}
+          <option value="{{ g.pk }}" {% if session.group_id == g.pk %}selected{% endif %}>{{ g.name }}</option>
+          {% endfor %}
+        </select>
+        <button type="button" id="qeSaveBtn" class="primary">Saqlash</button>
+        <button type="button" id="qeCancelBtn">Bekor</button>
+      </div>
+      <div id="qeMsg" class="muted"></div>
+    </div>
+  </div>
+
+  <div>
+    <div class="panel">
+      <h3>Dars holati va davomat</h3>
+      <div class="muted" id="teacherLine">
+        O'qituvchi: <strong>{% if session.teacher %}{{ session.teacher.display_label }}{% else %}Kutilmoqda{% endif %}</strong>
+      </div>
+      <ul id="presenceList" class="mon-list"></ul>
+    </div>
+
+    <div class="panel">
+      <h3>Intizom va qoidabuzarliklar</h3>
+      <ul id="eventList" class="mon-list"></ul>
+    </div>
+  </div>
+</div>
+
+{% csrf_token %}
+<div id="monCfg" hidden
+     data-session-id="{{ session.pk }}"
+     data-session-status="{{ session.status }}"
+     data-source-type="{{ session.source_type }}"
+     data-state-url="{% url 'api_session_state' session.pk %}"
+     data-presence-url="{% url 'api_session_presence' session.pk %}"
+     data-event-url="{% url 'api_session_events' session.pk %}"
+     data-quick-enroll-url="{% url 'api_quick_enroll' %}"></div>
+
+{{ persons_data|json_script:"persons-data" }}
+{{ initial_state|json_script:"initial-state" }}
+
+<script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.12/dist/face-api.js"></script>
+<script src="{% static 'js/face_engine.js' %}?v=3"></script>
+<script src="{% static 'js/classroom_monitor.js' %}?v=7"></script>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends "monitor/base.html" %}
+{% block title %}Kirish — Dars nazorati{% endblock %}
+
+{% block content %}
+<div class="panel panel-narrow">
+  <h1>Tizimga kirish</h1>
+  <p class="muted">Dars nazorati paneliga kirish uchun login va parolni kiriting.</p>
+  <form method="post" class="form-stack">
+    {% csrf_token %}
+    {% if form.errors %}
+    <p class="bad">Login yoki parol noto'g'ri.</p>
+    {% endif %}
+    <label for="id_username">Login</label>
+    <input id="id_username" type="text" name="username" autofocus required>
+    <label for="id_password">Parol</label>
+    <input id="id_password" type="password" name="password" required>
+    <button type="submit" class="primary">Kirish</button>
+  </form>
+</div>
+{% endblock %}

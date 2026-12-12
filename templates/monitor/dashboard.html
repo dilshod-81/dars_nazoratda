@@ -1,0 +1,99 @@
+{% extends "monitor/base.html" %}
+{% block title %}Bosh sahifa — Dars nazorati{% endblock %}
+
+{% block content %}
+<h1>Dars nazorati — Boshqaruv paneli</h1>
+
+<div class="grid-stats">
+  <div class="panel stat-card">
+    <div class="stat-num">{{ total_sessions }}</div>
+    <div class="muted">Jami darslar</div>
+  </div>
+  <div class="panel stat-card">
+    <div class="stat-num ok">{{ total_students }}</div>
+    <div class="muted">Talabalar</div>
+  </div>
+  <div class="panel stat-card">
+    <div class="stat-num">{{ total_teachers }}</div>
+    <div class="muted">O'qituvchilar</div>
+  </div>
+  <div class="panel stat-card">
+    <div class="stat-num bad">{{ total_events }}</div>
+    <div class="muted">Aniqlangan buzilishlar</div>
+  </div>
+  <div class="panel stat-card">
+    <div class="stat-num ok">{{ avg_attention }}%</div>
+    <div class="muted">O'rtacha diqqat</div>
+  </div>
+</div>
+
+<div class="panel">
+  <h2>Yangi dars kuzatuvini boshlash</h2>
+  <form method="post" action="{% url 'session_create' %}" class="row">
+    {% csrf_token %}
+    <input type="text" name="title" placeholder="Dars nomi (masalan: Python dasturlash)" required>
+    <select name="classroom">
+      <option value="">Xona tanlang</option>
+      {% for c in classrooms %}
+      <option value="{{ c.pk }}">{{ c.name }}</option>
+      {% endfor %}
+    </select>
+    <select name="group">
+      <option value="">Barcha talabalar / guruh</option>
+      {% for g in groups %}
+      <option value="{{ g.pk }}">{{ g.name }}</option>
+      {% endfor %}
+    </select>
+    <select name="source_type">
+      <option value="video">Video fayl tahlili (Final.mp4)</option>
+      <option value="live">Jonli sinf kamerasi</option>
+    </select>
+    <button type="submit" class="primary">Kuzatuvni ochish →</button>
+  </form>
+</div>
+
+<div class="panel tablewrap">
+  <h2>Oxirgi dars sessiyalari</h2>
+  {% if sessions %}
+  <table>
+    <tr>
+      <th>Dars nomi</th>
+      <th>Xona</th>
+      <th>Guruh</th>
+      <th>O'qituvchi</th>
+      <th>Manba</th>
+      <th>Holat</th>
+      <th>Qatnashgan</th>
+      <th>Hodisalar</th>
+      <th>Amallar</th>
+    </tr>
+    {% for s in sessions %}
+    <tr>
+      <td><strong>{{ s.title }}</strong></td>
+      <td>{{ s.classroom.name|default:"-" }}</td>
+      <td>{{ s.group.name|default:"-" }}</td>
+      <td>{{ s.teacher.display_label|default:"-" }}</td>
+      <td>{{ s.get_source_type_display }}</td>
+      <td>
+        {% if s.status == "active" %}
+          <span class="badge ok">{{ s.get_status_display }}</span>
+        {% elif s.status == "finished" %}
+          <span class="badge muted">{{ s.get_status_display }}</span>
+        {% else %}
+          <span class="badge warn">{{ s.get_status_display }}</span>
+        {% endif %}
+      </td>
+      <td>{{ s.present_total }}</td>
+      <td>{{ s.event_total }}</td>
+      <td class="row">
+        <a href="{% url 'monitor_session' s.pk %}" class="btn btn-sm primary">Kuzatuv</a>
+        <a href="{% url 'session_detail' s.pk %}" class="btn btn-sm">Hisobot</a>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <p class="muted">Hali dars sessiyasi yo'q. Yuqoridagi forma orqali boshlang.</p>
+  {% endif %}
+</div>
+{% endblock %}

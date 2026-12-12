@@ -1,0 +1,92 @@
+{% extends "monitor/base.html" %}
+{% block title %}O'qituvchi va talabalar — Dars nazorati{% endblock %}
+
+{% block content %}
+<h1>O'qituvchi va talabalar bazasi</h1>
+
+<div class="panel">
+  <h2>Yangi shaxs qo'shish</h2>
+  <form method="post" class="row">
+    {% csrf_token %}
+    <input type="text" name="full_name" placeholder="F.I.SH. (masalan: Ozodbek Karimov)" required>
+    <input type="text" name="code" placeholder="Kameradagi belgi (masalan: Ozodbek)">
+    <select name="role">
+      <option value="student">Talaba</option>
+      <option value="teacher">O'qituvchi</option>
+    </select>
+    <select name="group">
+      <option value="">Guruh tanlang</option>
+      {% for g in groups %}
+      <option value="{{ g.pk }}">{{ g.name }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="primary">Qo'shish va yuz kiritish</button>
+  </form>
+</div>
+
+<div class="panel tablewrap">
+  <div class="row">
+    <h2>Ro'yxat ({{ persons|length }})</h2>
+    <span class="spacer"></span>
+    <form method="get" class="row">
+      <select name="role">
+        <option value="">Barcha rollar</option>
+        <option value="teacher" {% if role_filter == 'teacher' %}selected{% endif %}>O'qituvchi</option>
+        <option value="student" {% if role_filter == 'student' %}selected{% endif %}>Talaba</option>
+      </select>
+      <select name="group">
+        <option value="">Barcha guruhlar</option>
+        {% for g in groups %}
+        <option value="{{ g.pk }}" {% if group_filter == g.pk %}selected{% endif %}>{{ g.name }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit">Ko'rish</button>
+    </form>
+  </div>
+
+  {% if persons %}
+  <table>
+    <tr>
+      <th>Rasm</th>
+      <th>Belgi</th>
+      <th>F.I.SH.</th>
+      <th>Rol</th>
+      <th>Guruh</th>
+      <th>Yuz modeli</th>
+      <th>Amallar</th>
+    </tr>
+    {% for p in persons %}
+    <tr>
+      <td>
+        {% if p.photo %}
+          <img src="{{ p.photo.url }}" class="avatar" alt="{{ p.display_label }}">
+        {% else %}
+          <span class="muted">-</span>
+        {% endif %}
+      </td>
+      <td><strong>{{ p.display_label }}</strong></td>
+      <td>{{ p.full_name }}</td>
+      <td>{{ p.get_role_display }}</td>
+      <td>{{ p.group.name|default:"-" }}</td>
+      <td>
+        {% if p.has_face %}
+          <span class="badge ok">Kiritilgan</span>
+        {% else %}
+          <span class="badge warn">Kiritilmagan</span>
+        {% endif %}
+      </td>
+      <td class="row">
+        <a href="{% url 'person_enroll' p.pk %}" class="btn btn-sm primary">Yuz kiritish</a>
+        <form method="post" action="{% url 'person_delete' p.pk %}">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-sm danger">O'chirish</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <p class="muted">Hali shaxslar qo'shilmagan.</p>
+  {% endif %}
+</div>
+{% endblock %}

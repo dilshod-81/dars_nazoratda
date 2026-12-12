@@ -1,0 +1,120 @@
+{% extends "monitor/base.html" %}
+{% block title %}Hisobot — {{ session.title }}{% endblock %}
+
+{% block content %}
+<div class="row">
+  <h1>{{ session.title }} — Dars hisoboti</h1>
+  <span class="spacer"></span>
+  <a href="{% url 'monitor_session' session.pk %}" class="btn">Kuzatuvga qaytish</a>
+  <a href="{% url 'session_export' session.pk %}" class="btn primary">CSV yuklab olish</a>
+</div>
+
+<p class="muted">
+  Xona: {{ session.classroom.name|default:"-" }} ·
+  Guruh: {{ session.group.name|default:"-" }} ·
+  O'qituvchi: {{ session.teacher.display_label|default:"-" }} ·
+  Holat: <strong>{{ session.get_status_display }}</strong>
+</p>
+
+<div class="grid-stats">
+  <div class="panel stat-card">
+    <div class="stat-num ok">{{ counts.on_time }}</div>
+    <div class="muted">Vaqtida keldi</div>
+  </div>
+  <div class="panel stat-card">
+    <div class="stat-num warn">{{ counts.late }}</div>
+    <div class="muted">Kechikdi</div>
+  </div>
+  <div class="panel stat-card">
+    <div class="stat-num bad">{{ counts.left_early }}</div>
+    <div class="muted">Vaqtli chiqib ketdi</div>
+  </div>
+  <div class="panel stat-card">
+    <div class="stat-num bad">{{ counts.absent }}</div>
+    <div class="muted">Kelmadi</div>
+  </div>
+  <div class="panel stat-card">
+    <div class="stat-num ok">{{ avg_attention }}%</div>
+    <div class="muted">O'rtacha diqqat</div>
+  </div>
+</div>
+
+<div class="panel tablewrap">
+  <h2>Talabalar davomati va diqqat ko'rsatkichi</h2>
+  {% if presences %}
+  <table>
+    <tr>
+      <th>Talaba</th>
+      <th>Belgi</th>
+      <th>Davomat</th>
+      <th>Diqqat balli</th>
+      <th>Qoidabuzarliklar</th>
+    </tr>
+    {% for pr in presences %}
+    <tr>
+      <td><strong>{{ pr.student.full_name }}</strong></td>
+      <td>{{ pr.student.display_label }}</td>
+      <td>
+        {% if pr.status == "on_time" %}
+          <span class="badge ok">{{ pr.get_status_display }}</span>
+        {% elif pr.status == "late" %}
+          <span class="badge warn">{{ pr.get_status_display }}</span>
+        {% else %}
+          <span class="badge bad">{{ pr.get_status_display }}</span>
+        {% endif %}
+      </td>
+      <td><strong>{{ pr.attention_score }}%</strong></td>
+      <td>{{ pr.violation_count }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <p class="muted">Bu darsda hali talabalar qayd etilmagan.</p>
+  {% endif %}
+</div>
+
+<div class="panel tablewrap">
+  <div class="row">
+    <h2>Intizom hodisalari ({{ events|length }})</h2>
+    <span class="spacer"></span>
+    <form method="get" class="row">
+      <select name="type">
+        <option value="">Barcha hodisalar</option>
+        {% for val, label in event_choices %}
+        <option value="{{ val }}" {% if event_filter == val %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit">Filtrlash</button>
+    </form>
+  </div>
+
+  {% if events %}
+  <table>
+    <tr>
+      <th>Vaqt</th>
+      <th>Talaba / ID</th>
+      <th>Hodisa turi</th>
+      <th>Tafsilot</th>
+      <th>Dalil rasmi</th>
+    </tr>
+    {% for ev in events %}
+    <tr>
+      <td><strong>{{ ev.video_time_str }}</strong></td>
+      <td>{{ ev.track_label }}</td>
+      <td><span class="badge bad">{{ ev.get_event_type_display }}</span></td>
+      <td>{{ ev.details|default:"-" }}</td>
+      <td>
+        {% if ev.snapshot %}
+          <a href="{{ ev.snapshot.url }}" target="_blank"><img src="{{ ev.snapshot.url }}" class="snap-thumb" alt="Dalil"></a>
+        {% else %}
+          <span class="muted">-</span>
+        {% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <p class="muted">Qoidabuzarlik hodisalari qayd etilmadi.</p>
+  {% endif %}
+</div>
+{% endblock %}

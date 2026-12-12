@@ -1,0 +1,38 @@
+{% extends "monitor/base.html" %}
+{% load static %}
+{% block title %}Yuz kiritish — {{ person.display_label }}{% endblock %}
+
+{% block content %}
+<div class="row">
+  <h1>Yuz kiritish: {{ person.full_name }} ({{ person.get_role_display }})</h1>
+  <span class="spacer"></span>
+  <a href="{% url 'persons' %}" class="btn">← Ro'yxatga qaytish</a>
+</div>
+
+<div class="grid-2">
+  <div class="panel">
+    <h2>1. Kamera orqali yuz kiritish</h2>
+    <div class="enroll-stage">
+      <video id="enrollVideo" class="enroll-video" autoplay muted playsinline></video>
+    </div>
+    <p id="camMsg" class="muted">Modellar yuklanmoqda...</p>
+    <button type="button" id="captureBtn" class="primary" disabled>Kameradan saqlash</button>
+  </div>
+
+  <div class="panel">
+    <h2>2. Rasm faylidan yuz kiritish</h2>
+    <div class="form-stack">
+      <input type="file" id="photoFileInput" accept="image/*">
+      <button type="button" id="uploadFaceBtn" class="primary" disabled>Rasmdan saqlash</button>
+      <p id="fileMsg" class="muted">Aniq bitta yuz tushgan rasm tanlang.</p>
+    </div>
+  </div>
+</div>
+
+{% csrf_token %}
+<div id="enrollCfg" hidden data-save-url="{% url 'person_enroll' person.pk %}"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.12/dist/face-api.js"></script>
+<script src="{% static 'js/face_engine.js' %}?v=3"></script>
+<script src="{% static 'js/person_enroll.js' %}?v=1"></script>
+{% endblock %}

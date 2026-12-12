@@ -1,0 +1,55 @@
+{% extends "monitor/base.html" %}
+{% block title %}Guruh va xonalar — Dars nazorati{% endblock %}
+
+{% block content %}
+<h1>Guruhlar va sinf xonalari</h1>
+
+<div class="grid-2">
+  <div class="panel">
+    <h2>Yangi guruh</h2>
+    <form method="post" class="row">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="add_group">
+      <input type="text" name="name" placeholder="Guruh nomi (masalan: AT-101)" required>
+      <input type="text" name="description" placeholder="Izoh (ixtiyoriy)">
+      <button type="submit" class="primary">Saqlash</button>
+    </form>
+    <hr>
+    <table>
+      <tr><th>Guruh</th><th>Talabalar</th><th>Izoh</th></tr>
+      {% for g in groups %}
+      <tr>
+        <td><strong>{{ g.name }}</strong></td>
+        <td>{{ g.student_count }}</td>
+        <td class="muted">{{ g.description|default:"-" }}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="3" class="muted">Guruhlar yo'q.</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+
+  <div class="panel">
+    <h2>Yangi sinf xonasi</h2>
+    <form method="post" class="row">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="add_classroom">
+      <input type="text" name="name" placeholder="Xona nomi (masalan: 204-xona)" required>
+      <input type="text" name="camera_name" placeholder="Kamera nomi">
+      <button type="submit" class="primary">Saqlash</button>
+    </form>
+    <hr>
+    <table>
+      <tr><th>Xona</th><th>Kamera</th></tr>
+      {% for c in classrooms %}
+      <tr>
+        <td><strong>{{ c.name }}</strong></td>
+        <td class="muted">{{ c.camera_name }}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="2" class="muted">Xonalar yo'q.</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+</div>
+{% endblock %}
